@@ -34,12 +34,37 @@ DEFAULT_ACCESS_TOKEN = os.environ.get("FB_PAGE_ACCESS_TOKEN", "")
 GRAPH_API_VERSION = "v21.0"
 GRAPH_BASE = f"https://graph.facebook.com/{GRAPH_API_VERSION}"
 
+
+def _resolve_page_access_token(page_id: str, token: str) -> str:
+    """
+    If a permanent System User Token (or User Token) is provided, automatically
+    exchanges/fetches the corresponding permanent Page Access Token required by
+    Facebook Reels endpoints (/{page_id}/video_reels). If `token` is already a
+    Page Access Token, returns it directly.
+    """
+    if not token:
+        return token
+    try:
+        r = requests.get(
+            f"{GRAPH_BASE}/{page_id}",
+            params={"fields": "access_token", "access_token": token},
+            timeout=15,
+        )
+        data = r.json()
+        if r.status_code == 200 and data.get("access_token"):
+            return data["access_token"]
+    except Exception:
+        pass
+    return token
+
+
 def upload_facebook_reel(file_path: str, caption: str, page_id: str = None, access_token: str = None) -> dict:
     """
     Publishes a vertical video as a Facebook Reel to the specified Page.
     """
     page_id = page_id or DEFAULT_FB_PAGE_ID
-    token = access_token or DEFAULT_ACCESS_TOKEN
+    raw_token = access_token or DEFAULT_ACCESS_TOKEN
+    token = _resolve_page_access_token(page_id, raw_token)
     video_path = Path(file_path)
 
     if not video_path.exists():
