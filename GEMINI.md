@@ -1,34 +1,13 @@
-# ANTIGRAVITY & AI AGENT PROJECT INSTRUCTIONS
+# gtavi-claudecode (Antigravity Edition)
 
-> [!IMPORTANT]
-> Dự án này áp dụng phương pháp **Spec-Driven Development (SDD)** lấy cảm hứng từ **GitHub Spec Kit** (`github/spec-kit`).
-> Mọi trợ lý AI (Antigravity, Copilot, Claude) khi làm việc trong repository này **bắt buộc** phải tuân theo các nguyên tắc được định nghĩa dưới đây.
+This repository runs **gtavi-claudecode** natively inside **Antigravity** (using Gemini 4 Neon or any selected model), plus preserved multi-platform publishing modules for **YouTube Shorts**, **Facebook Reels**, and **Instagram Reels**.
 
----
+## Skills & Scripts
+- All 16 `gtavi-claudecode` skills are installed in `.agents/skills/` and map directly to standalone Python scripts under `scripts/` (`streams.py`, `trends.py`, `moments.py`, `twitch.py`, `facecam.py`, `cut.py`, `live.py`, `check.py`, `translate.py`, `questions.py`, `secrets_map.py`, `payouts.py`).
+- Run scripts directly from the repository root, e.g. `python scripts/streams.py --query "gta 6"`.
 
-## 1. Hiến pháp dự án (Project Constitution)
-Tất cả các nguyên tắc tối cao của dự án được lưu tại:
-👉 [Hiến pháp dự án: `.specify/memory/constitution.md`](file:///.specify/memory/constitution.md)
-
-Khi nhận một nhiệm vụ phức tạp hoặc phát triển tính năng mới:
-1. **Không "vibe coding":** Không viết code khi chưa thống nhất giải pháp.
-2. **Tuân thủ quy trình 4 bước:**
-   - **Spec (`spec.md`):** Làm rõ yêu cầu, kịch bản, tiêu chuẩn nghiệm thu.
-   - **Plan (`plan.md`):** Thiết kế kiến trúc kỹ thuật và giải pháp xử lý.
-   - **Tasks (`tasks.md`):** Chia nhỏ công việc thành checklist độc lập.
-   - **Implement & Verify:** Viết code và trích xuất bằng chứng kiểm thử (log, frame hình ảnh, video).
-
----
-
-## 2. Các quy định kỹ thuật bất biến (Non-negotiable Standards)
-- **Chuẩn xác nội dung (Content Fidelity):**
-  - Mọi hình ảnh và video B-roll phải gắn chặt với từng câu nói trong kịch bản. Tuyệt đối không dùng ảnh placeholder rác hoặc không liên quan.
-- **Tiêu chuẩn video Shorts:**
-  - Định dạng: 1080x1920 (9:16), 60fps.
-  - Khung nội dung minh họa (Content Card): 900x600, viền trắng 6px sắc nét, tọa độ `y=260`.
-  - Phụ đề (Subtitles): Chữ vàng tươi, viền đen dày, phông `Arial Black 70pt`, hiển thị nhảy đúng từng từ (1-word-at-a-time) đồng bộ với giọng nói Edge-TTS.
-- **Tương thích đa nền tảng:**
-  - Đảm bảo lệnh FFmpeg và luồng Concat PTS chạy mượt mà trên cả Windows PowerShell và GitHub Actions (Ubuntu).
-- **Chế độ bảo mật & Upload:**
-  - Token OAuth 2.0 và API Key chỉ lấy qua biến môi trường.
-  - Video được đăng mặc định ở chế độ `public`.
+## Publishing Approved Clips (YouTube Shorts / Facebook Reels / Instagram Reels)
+- Never upload a clip automatically without explicit user approval.
+- Once the user approves a finished `1080x1920` clip:
+  - **YouTube Shorts:** `youtube_uploader.py` (`upload_video(...)`, uses `YOUTUBE_TOKEN_JSON` env var or local gitignored `token.json`).
+  - **Facebook Reels & Instagram Reels:** `meta_uploader.py` (`upload_all_meta_reels(...)`, uses `FB_PAGE_ACCESS_TOKEN`, `FB_PAGE_ID`, and `INSTAGRAM_ACCOUNT_ID` from `.env` or GitHub Secrets; automatically exchanges a permanent System User Token for a Page Access Token).
