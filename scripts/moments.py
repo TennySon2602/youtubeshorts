@@ -62,7 +62,9 @@ def transcribe(wav, d):
         pcm = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
 
     def run_on(device):
-        model = WhisperModel("small", device=device, compute_type="float16" if device == "cuda" else "int8")
+        import os
+        w_model = os.environ.get("WHISPER_MODEL", "small")
+        model = WhisperModel(w_model, device=device, compute_type="float16" if device == "cuda" else "int8")
         segs, _ = model.transcribe(pcm, word_timestamps=True, vad_filter=True)
         return [{"w": w.word.strip(), "s": round(w.start, 2), "e": round(w.end, 2)} for s in segs for w in (s.words or [])]
     try:

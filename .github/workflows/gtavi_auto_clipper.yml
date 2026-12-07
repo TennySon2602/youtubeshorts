@@ -1,0 +1,114 @@
+name: GTA VI Auto Clipper (gtavi-claudecode)
+
+on:
+  schedule:
+    # Runs automatically every 3 hours (00:00, 03:00, 06:00, 09:00, 12:00, 15:00, 18:00, 21:00 UTC)
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      source_mode:
+        description: 'Clip Source Mode (auto = YouTube 24h Trending with Twitch GTA 6 fallback)'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - youtube_trending
+          - twitch_clips
+          - direct_url
+      direct_url:
+        description: 'Optional YouTube or Twitch URL (only used when source_mode is direct_url)'
+        required: false
+        default: ''
+        type: string
+      layout:
+        description: 'Vertical Video Layout (auto = react for facecam / fill for gameplay)'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - fill
+          - blur
+          - react
+      privacy:
+        description: 'YouTube Video Privacy'
+        required: true
+        default: 'public'
+        type: choice
+        options:
+          - public
+          - unlisted
+          - private
+      publish:
+        description: 'Publish automatically to YouTube Shorts, Facebook Reels & Instagram Reels'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  clip_and_publish:
+    name: Discover, Cut & Publish GTA VI Vertical Clip
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 1
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install System Dependencies (FFmpeg & Fonts)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation fonts-noto
+
+      - name: Install Python Packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -U "yt-dlp[default]"
+
+      - name: Run gtavi-claudecode Autonomous Pipeline
+        env:
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          INSTAGRAM_ACCOUNT_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          WHISPER_MODEL: tiny
+          UPLOAD_PRIVACY: ${{ github.event.inputs.privacy || 'public' }}
+        run: |
+          PUB_ARG="--publish"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.publish }}" = "false" ]; then
+            PUB_ARG=""
+          fi
+
+          MODE="${{ github.event.inputs.source_mode || 'auto' }}"
+          URL_VAL="${{ github.event.inputs.direct_url }}"
+          LAY="${{ github.event.inputs.layout || 'auto' }}"
+
+          if [ -n "$URL_VAL" ]; then
+            python -u auto_gtavi_runner.py --mode direct_url --url "$URL_VAL" --layout "$LAY" --privacy "$UPLOAD_PRIVACY" $PUB_ARG
+          else
+            python -u auto_gtavi_runner.py --mode "$MODE" --layout "$LAY" --privacy "$UPLOAD_PRIVACY" $PUB_ARG
+          fi
+
+      - name: Commit & Push Processed Clips History
+        if: always()
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git pull --rebase origin main || true
+          git add processed_history.json || true
+          git commit -m "chore: record processed gtavi clip history [skip ci]" || echo "No new clip history"
+          git push origin main || echo "Git push skipped"
