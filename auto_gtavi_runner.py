@@ -384,7 +384,30 @@ def process_source_item(item: dict, layout_pref: str = "auto", publish: bool = F
         tags.append(clean_tag)
     tags_str = " ".join([f"#{t}" for t in tags])
     yt_title = f"{hook} #Shorts"[:95]
-    caption = f"{hook}! Credit: {channel} {tags_str}"
+
+    # Engagement CTA question to boost comments & saves organically
+    title_low = (item.get("title") or "").lower()
+    if item["source_type"] == "twitch":
+        cta_pool = [
+            f"Did {channel} really just pull that off? Rate this 1-10 👇",
+            "Would you have survived this in GTA 6? Comment below 👇",
+            "What's the wildest GTA 6 moment you've seen so far? 👇",
+        ]
+    elif any(k in title_low for k in ("tip", "invest", "money", "guide", "secret", "hidden", "how to", "mistake")):
+        cta_pool = [
+            "Did you already know this GTA 6 trick, or did you just find out? Save this for later 👇",
+            "Which GTA 6 tip saved you the most money so far? Drop it below 👇",
+            "Bookmark this before your next GTA 6 heist! Did you know this? 👇",
+        ]
+    else:
+        cta_pool = [
+            "Did you catch this detail in GTA 6? Let us know below 👇",
+            "Save this for your next GTA 6 session! What do you think? 👇",
+            "Rate this GTA 6 moment 1-10 in the comments 👇",
+        ]
+    cta_line = cta_pool[int(time.time()) % len(cta_pool)]
+
+    caption = f"{hook}!\n\n{cta_line}\n\n🎥 Credit: {channel}\n{tags_str}"
 
     print(f"\n✅ [3/4] Running scripts/check.py on {clip_mp4.name} (layout={used_layout})...")
     res_chk = subprocess.run(
@@ -410,7 +433,7 @@ def process_source_item(item: dict, layout_pref: str = "auto", publish: bool = F
         meta_res = meta_uploader.upload_all_meta_reels(
             file_path=str(clip_mp4),
             title=yt_title,
-            description=f"{item['title']}\nCredit: {channel}",
+            description=f"{cta_line}\n\n🎥 Credit: {channel}",
             tags=tags,
         )
         print(f"✅ Meta Upload Results: {meta_res}")

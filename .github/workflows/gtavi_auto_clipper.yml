@@ -2,8 +2,8 @@ name: GTA VI Auto Clipper (gtavi-claudecode)
 
 on:
   schedule:
-    # Runs automatically every 3 hours (00:00, 03:00, 06:00, 09:00, 12:00, 15:00, 18:00, 21:00 UTC)
-    - cron: '0 */3 * * *'
+    # Runs 3 times daily at US/EU prime gaming hours (01:00, 12:00, 20:00 UTC = 08:00, 19:00, 03:00 VN)
+    - cron: '0 1,12,20 * * *'
   workflow_dispatch:
     inputs:
       source_mode:
